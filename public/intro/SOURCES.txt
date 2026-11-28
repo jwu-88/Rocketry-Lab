@@ -1,0 +1,11 @@
+Intro image sources:
+
+- openrocket-design.png: earlier export from the OpenRocket editor's public "A simple model rocket" example (captured 2026-11-27; retained as an unused local asset).
+- openrocket-editor.webp: user-provided OpenRocket editor screenshot, converted from PNG to WebP for the introduction page (uploaded 2026-11-27).
+- openrocket-files.png: docs/source/img/setup/getting_started/02.04.01.File_Menu.png
+- openrocket-simulation.png: docs/source/img/user_guide/advanced_flight_simulation/PlotOfSimulation.png
+
+The latter two are historical OpenRocket documentation captures; they are not Rocketry Lab product screenshots. Current Drive and Flight Simulator captures are pending local image files.
+
+OpenRocket project: https://github.com/openrocket/openrocket
+License: GNU General Public License version 3 (see /openrocket/OPENROCKET-LICENSE.txt).

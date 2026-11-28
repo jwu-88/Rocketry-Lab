@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function validDriveFile(userId, fileId) {
+      return request.resource.data.keys().hasAll([
+          'id', 'name', 'type', 'size', 'modified', 'lastModified', 'storagePath', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id', 'name', 'type', 'size', 'modified', 'lastModified', 'storagePath', 'updatedAt', 'firestoreContent'
+        ])
+        && request.resource.data.id == fileId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 240
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 127
+        && request.resource.data.size is int
+        && request.resource.data.size >= 0
+        && request.resource.data.size <= 1073741824
+        && request.resource.data.modified is int
+        && request.resource.data.lastModified is int
+        && (
+          (request.resource.data.storagePath == 'users/' + userId + '/drive/' + fileId
+            && !request.resource.data.keys().hasAll(['firestoreContent']))
+          || (request.resource.data.storagePath == ''
+            && request.resource.data.size <= 665600
+            && request.resource.data.firestoreContent == true)
+        )
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validFileContent() {
+      return request.resource.data.keys().hasAll(['dataBase64', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['dataBase64', 'updatedAt'])
+        && request.resource.data.dataBase64 is string
+        && request.resource.data.dataBase64.size() <= 890000
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /users/{userId}/driveFiles/{fileId} {
+      allow read: if verifiedOwner(userId);
+      allow create, update: if verifiedOwner(userId) && validDriveFile(userId, fileId);
+      allow delete: if verifiedOwner(userId);
+    }
+
+    match /users/{userId}/driveFileContents/{fileId} {
+      allow read: if verifiedOwner(userId);
+      allow create, update: if verifiedOwner(userId) && validFileContent();
+      allow delete: if verifiedOwner(userId);
+    }
+
+    match /users/{userId}/profile/{profileId} {
+      allow read: if verifiedOwner(userId) && profileId == 'avatar';
+      allow create, update: if verifiedOwner(userId)
+        && profileId == 'avatar'
+        && request.resource.data.keys().hasAll(['dataBase64', 'contentType', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['dataBase64', 'contentType', 'updatedAt'])
+        && request.resource.data.dataBase64 is string
+        && request.resource.data.dataBase64.size() <= 700000
+        && request.resource.data.contentType == 'image/webp'
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if verifiedOwner(userId) && profileId == 'avatar';
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

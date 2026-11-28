@@ -1,0 +1,33 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function verifiedOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    match /users/{userId}/drive/{fileId} {
+      allow read: if verifiedOwner(userId);
+      allow create, update: if verifiedOwner(userId)
+        && request.resource.size <= 1073741824
+        && request.resource.metadata.ownerUid == userId
+        && request.resource.metadata.fileId == fileId;
+      allow delete: if verifiedOwner(userId);
+    }
+
+    match /users/{userId}/profile/avatar.webp {
+      allow read: if verifiedOwner(userId);
+      allow create, update: if verifiedOwner(userId)
+        && request.resource.size <= 524288
+        && request.resource.contentType == 'image/webp'
+        && request.resource.metadata.ownerUid == userId
+        && request.resource.metadata.purpose == 'profile-photo';
+      allow delete: if verifiedOwner(userId);
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
