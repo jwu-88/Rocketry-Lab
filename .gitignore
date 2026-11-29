@@ -5,3 +5,4 @@ release/
 .env
 .env.*
 !.env.example
+electron/desktop-oauth-config.cjs
