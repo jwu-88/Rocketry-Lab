@@ -1,14 +1,16 @@
 import { defineConfig } from 'vite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  root: path.join(projectRoot, 'src', 'renderer'),
+  envDir: projectRoot,
   base: './',
-  server: {
-    host: '127.0.0.1',
-    port: 5174,
-    strictPort: true,
-  },
+  publicDir: path.join(projectRoot, 'public'),
   build: {
-    outDir: 'dist',
+    outDir: path.join(projectRoot, 'dist'),
     emptyOutDir: true,
   },
   clearScreen: false,

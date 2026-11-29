@@ -1,16 +1,34 @@
 # Rocketry Lab
 
-Rocketry Lab is a desktop app with the OpenRocket 26.11 editor, a project drive, and a weather-aware flight simulator.
+Rocketry Lab is a macOS desktop app for editing OpenRocket 26.11 designs, organizing project files, and simulating flights with launch-site weather.
 
-## Run the app
+## Start the app
 
-1. Install Node.js 20 or newer.
+1. Install Node.js 22 or newer.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env` and add the Firebase web app settings.
-4. Run `npm run dev` to open the desktop app.
+3. Copy `.env.example` to `.env` and add the Firebase app settings and Google Desktop OAuth client ID.
+4. Run `npm run dev` to build and open the desktop app.
 
-## Build a macOS app
+This project does not publish or launch a website. Electron displays the interface bundled with the app. The temporary localhost address used during Google sign-in only receives the sign-in response; it does not serve a site.
 
-Run `npm run icons:build`, then `npm run package:mac`.
+## Build an installable app
 
-Firebase setup and security rules are documented in [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+- macOS: `npm run package:mac`
+- Windows: `npm run package:windows`
+- Linux: `npm run package:linux`
+
+Installers and archives are written to `release/`. See [desktop app setup](docs/desktop-app.md) and [Firebase setup](docs/firebase-setup.md).
+
+## Project layout
+
+- `src/renderer/` — app screens and styles
+- `electron/` — desktop window, secure native APIs, and sign-in callback
+- `src-java/` — Java flight-simulation bridge source
+- `public/openrocket/` — OpenRocket 26.11 libraries and runtime files bundled with the app
+- `public/` — app assets and sample rocket files
+- `scripts/` — build and packaging helpers
+- `build/icons/` — app icons
+- `tests/` — regression checks
+- `docs/` — setup and service notes
+- `dist/` — generated app files; recreated by `npm run build`
+- `release/` — generated installers and archives

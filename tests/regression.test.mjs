@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isCurrentAccountFilesRequest,isCurrentVerifiedAccount,shouldReloadForAccountChange} from '../account-request.js';
-import {driveDatabaseName} from '../drive-scope.js';
-import {defaultForecastMinute,nextForecastSelection} from '../forecast-selection.js';
-import {forecastClockAt,forecastDateKeyAt,interpolateForecastValue,localForecastTimeToEpoch} from '../forecast-time.js';
-import {DEFAULT_LAUNCH_SITE,isLocationBookmarked,locationBookmarksStorageKey,readLocationBookmarks,toggleLocationBookmark,writeLocationBookmarks} from '../location-bookmarks.js';
-import {readLastLoginMethod,writeLastLoginMethod} from '../login-method.js';
-import {canContinueSheetConnection,ownsSheetAccess,sheetImportRange} from '../sheet-import.js';
+import {isCurrentAccountFilesRequest,isCurrentVerifiedAccount,shouldReloadForAccountChange} from '../src/renderer/account-request.js';
+import {driveDatabaseName} from '../src/renderer/drive-scope.js';
+import {defaultForecastMinute,nextForecastSelection} from '../src/renderer/forecast-selection.js';
+import {forecastClockAt,forecastDateKeyAt,interpolateForecastValue,localForecastTimeToEpoch} from '../src/renderer/forecast-time.js';
+import {DEFAULT_LAUNCH_SITE,isLocationBookmarked,locationBookmarksStorageKey,readLocationBookmarks,toggleLocationBookmark,writeLocationBookmarks} from '../src/renderer/location-bookmarks.js';
+import {readLastLoginMethod,writeLastLoginMethod} from '../src/renderer/login-method.js';
+import {canContinueSheetConnection,ownsSheetAccess,sheetImportRange} from '../src/renderer/sheet-import.js';
 
 test('cloud file results are accepted only for the current verified account', () => {
   assert.equal(isCurrentAccountFilesRequest(4, 4, 'user-a', 'user-a', true), true);
