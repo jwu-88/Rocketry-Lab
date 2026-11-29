@@ -1,7 +1,7 @@
 node_modules/
 dist/
+release/
+.vite/
 .env
 .env.*
 !.env.example
-graphify-out/
-.DS_Store

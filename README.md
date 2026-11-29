@@ -1,14 +1,16 @@
 # Rocketry Lab
 
-Rocketry Lab combines the OpenRocket 26.11 editor, a project drive, and a weather-aware flight simulator in a browser app.
+Rocketry Lab is a desktop app with the OpenRocket 26.11 editor, a project drive, and a weather-aware flight simulator.
 
-## Run locally
+## Run the app
 
 1. Install Node.js 20 or newer.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env` and add your Firebase web app settings.
-4. Run `npm run dev`.
+3. Copy `.env.example` to `.env` and add the Firebase web app settings.
+4. Run `npm run dev` to open the desktop app.
 
-Run `npm test` for regression checks and `npm run build` for the production bundle.
+## Build a macOS app
 
-Firebase setup and security rules are documented in `FIREBASE_SETUP.md`.
+Run `npm run icons:build`, then `npm run package:mac`.
+
+Firebase setup and security rules are documented in [FIREBASE_SETUP.md](FIREBASE_SETUP.md).

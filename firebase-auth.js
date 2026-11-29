@@ -7,6 +7,7 @@ import {
   getAuth,
   getIdToken,
   GoogleAuthProvider,
+  linkWithCredential,
   linkWithPopup,
   linkWithRedirect,
   onAuthStateChanged,
@@ -17,6 +18,7 @@ import {
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
+  signInWithCredential,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -26,6 +28,21 @@ import {
 import { firebaseApp, getFirebaseSetupError } from './firebase-app.js';
 
 const GOOGLE_SHEET_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+function isDesktopApp() {
+  return Boolean(window.rocketryDesktop?.isDesktop);
+}
+
+async function desktopGoogleCredential({ sheets = false } = {}) {
+  const clientId = String(import.meta.env.VITE_GOOGLE_DESKTOP_CLIENT_ID || '');
+  if (!clientId) throw new Error('Google sign-in needs a Desktop OAuth client ID. Add it to the app setup, then restart Rocketry Lab.');
+  const result = await window.rocketryDesktop.authorizeGoogle({ clientId, includeSheets: sheets });
+  if (!result?.idToken || !result?.accessToken) throw new Error('Google did not return sign-in tokens. Try again.');
+  return {
+    credential: GoogleAuthProvider.credential(result.idToken, result.accessToken),
+    accessToken: String(result.accessToken),
+  };
+}
 
 let auth = null;
 let authSetupError = '';
@@ -71,6 +88,11 @@ function googleProvider({ sheets = false } = {}) {
 export async function signInWithGoogle() {
   if (!auth) throw new Error('Firebase is not configured for this app.');
   await setPersistence(auth, browserLocalPersistence);
+  if (isDesktopApp()) {
+    const { credential } = await desktopGoogleCredential();
+    const result = await signInWithCredential(auth, credential);
+    return { user: result.user, isNewUser: Boolean(getAdditionalUserInfo(result)?.isNewUser) };
+  }
   const provider = googleProvider();
   try {
     const result = await signInWithPopup(auth, provider);
@@ -85,6 +107,19 @@ export async function signInWithGoogle() {
 export async function connectGoogleSheets(user) {
   if (!auth) throw new Error('Firebase is not configured for this app.');
   await setPersistence(auth, browserLocalPersistence);
+  if (isDesktopApp()) {
+    const { credential, accessToken } = await desktopGoogleCredential({ sheets: true });
+    const activeUser = auth.currentUser || user || null;
+    let result;
+    if (!activeUser) result = await signInWithCredential(auth, credential);
+    else if (activeUser.providerData?.some(item => item.providerId === 'google.com')) result = await reauthenticateWithCredential(activeUser, credential);
+    else result = await linkWithCredential(activeUser, credential);
+    return {
+      user: result.user,
+      accessToken,
+      isNewUser: Boolean(getAdditionalUserInfo(result)?.isNewUser),
+    };
+  }
   const provider = googleProvider({ sheets: true });
   const activeUser = auth.currentUser || user || null;
   let result;
@@ -107,6 +142,10 @@ export async function connectGoogleSheets(user) {
 export async function linkGoogleAccount(user) {
   if (!auth || !user) throw new Error('Sign in before connecting Google.');
   await setPersistence(auth, browserLocalPersistence);
+  if (isDesktopApp()) {
+    const { credential } = await desktopGoogleCredential();
+    return (await linkWithCredential(user, credential)).user;
+  }
   const provider = googleProvider();
   try {
     return (await linkWithPopup(user, provider)).user;
@@ -133,7 +172,13 @@ export async function reauthenticateAccount(user, password = '') {
     const credential = EmailAuthProvider.credential(user.email || '', String(password));
     return (await reauthenticateWithCredential(user, credential)).user;
   }
-  if (providers.has('google.com')) return (await reauthenticateWithPopup(user, googleProvider())).user;
+  if (providers.has('google.com')) {
+    if (isDesktopApp()) {
+      const { credential } = await desktopGoogleCredential();
+      return (await reauthenticateWithCredential(user, credential)).user;
+    }
+    return (await reauthenticateWithPopup(user, googleProvider())).user;
+  }
   if (providers.has('password')) throw new Error('Enter your current password to continue.');
   throw new Error('This sign-in method cannot confirm your identity here. Sign out and sign in again, then retry.');
 }

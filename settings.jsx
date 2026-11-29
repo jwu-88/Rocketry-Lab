@@ -152,7 +152,7 @@ export default function SettingsPage({ user, appearance, onAppearanceChange, onU
       const { deleteAccountCloudData } = await import('./firebase-client.js');
       await deleteAccountCloudData(user);
       if (currentUser.current?.uid !== uid) throw new Error('Your account changed. Reload and try again.');
-      setStatus('Removing this browser’s Drive…');
+      setStatus('Removing this device’s Drive…');
       const { deleteLocalDriveDatabase } = await import('./drive.jsx');
       await deleteLocalDriveDatabase(uid);
       if (currentUser.current?.uid !== uid) throw new Error('Your account changed. Reload and try again.');
@@ -248,7 +248,7 @@ export default function SettingsPage({ user, appearance, onAppearanceChange, onU
       <form onSubmit={deleteAccount}>
         <span className="settings-danger-label">PERMANENT ACTION</span>
         <h2 id="delete-dialog-title">Delete this account?</h2>
-        <p>This removes the account, cloud saves, and this browser’s Drive. Other devices keep local copies. Enter <strong>DELETE</strong> to continue.</p>
+        <p>This removes the account, cloud saves, and this device’s Drive. Other devices keep local copies. Enter <strong>DELETE</strong> to continue.</p>
         <label>Type DELETE<input value={deletePhrase} onChange={event => setDeletePhrase(event.target.value)} autoComplete="off" autoFocus required/></label>
         {passwordProvider&&<label>Current password<input type="password" value={deletePassword} onChange={event => setDeletePassword(event.target.value)} autoComplete="current-password" required={!googleProvider}/></label>}
         {googleProvider&&<p className="settings-help">Google will ask you to confirm your identity.</p>}

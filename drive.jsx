@@ -74,8 +74,8 @@ export async function saveDriveRecords(records,ownerUid=null){
     try{
       const estimate=await navigator.storage.estimate();
       const available=Number(estimate.quota)-Number(estimate.usage||0);
-      if(Number.isFinite(available)&&totalBytes>available)throw new Error('There is not enough browser storage for these files. Remove files or choose a smaller batch.');
-    }catch(error){if(error?.message?.includes('not enough browser storage'))throw error;}
+      if(Number.isFinite(available)&&totalBytes>available)throw new Error('There is not enough local storage for these files. Remove files or choose a smaller batch.');
+    }catch(error){if(error?.message?.includes('not enough local storage'))throw error;}
   }
   const entries=Array.from(records||[]).filter(record=>record?.file).map(record=>{
     const file=record.file;
@@ -159,6 +159,16 @@ async function googleApiJson(url,accessToken){
 }
 
 function safeSheetTitle(title){return String(title||'Sheet').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'_').replace(/[. ]+$/,'').slice(0,100)||'Sheet';}
+function sheetIdFromInput(value){
+ const text=String(value||'').trim();
+ if(/^[A-Za-z0-9_-]{10,128}$/.test(text))return text;
+ try{
+  const url=new URL(text);
+  const match=url.hostname==='docs.google.com'&&url.pathname.match(/^\/spreadsheets\/d\/([A-Za-z0-9_-]{10,128})(?:\/|$)/);
+  if(match)return match[1];
+ }catch{}
+ throw new Error('Paste a Google Sheets link or spreadsheet ID.');
+}
 function csvCell(value){
  let text=value==null?'':String(value);
  if(typeof value!=='number'&&/^[\s]*[=+\-@]/.test(text))text=`'${text}`;
@@ -177,7 +187,7 @@ function sheetValuesToCsv(values){
 export default function Drive({onOpen,user,onUserChange,embedded=false,toolbarTarget=null,previewMode=false}) {
  const ownerUid=previewMode?null:(user?.uid||null);
  const [files,setFiles]=useState([]); const [filesOwnerUid,setFilesOwnerUid]=useState(ownerUid); const [status,setStatus]=useState(''); const [loading,setLoading]=useState(true); const [uploading,setUploading]=useState(false); const [orkOnly,setOrkOnly]=useState(false);
- const [csvBusy,setCsvBusy]=useState(false); const [sheetOpen,setSheetOpen]=useState(false); const [sheetBusy,setSheetBusy]=useState(false);
+ const [csvBusy,setCsvBusy]=useState(false); const [sheetOpen,setSheetOpen]=useState(false); const [sheetBusy,setSheetBusy]=useState(false); const [sheetNeedsLink,setSheetNeedsLink]=useState(false); const [sheetLink,setSheetLink]=useState('');
  const [selectedSheet,setSelectedSheet]=useState(null); const [sheetTabs,setSheetTabs]=useState([]); const [selectedTabId,setSelectedTabId]=useState(''); const sheetAccessToken=useRef(''); const sheetAccessUid=useRef(''); const sheetRequest=useRef(0); const pendingSheetConnection=useRef(0); const pendingSheetOwnerUid=useRef(''); const pickerRef=useRef(null); const pickerResolve=useRef(null); const importMenuRef=useRef(null); const uploadInputRef=useRef(null); const csvInputRef=useRef(null);
  const currentOwner=useRef(ownerUid); currentOwner.current=ownerUid;
  const fileReadRequest=useRef(0);
@@ -238,7 +248,26 @@ export default function Drive({onOpen,user,onUserChange,embedded=false,toolbarTa
   catch(error){if(scope===currentOwner.current)setStatus(error?.name==='QuotaExceededError'?'Browser storage is full. Remove files or try a smaller upload.':error.message||'Could not save this CSV.');}
   finally{if(scope===currentOwner.current)setCsvBusy(false);}
  }
- function closeSheetImport(){sheetRequest.current++;pendingSheetConnection.current=0;pendingSheetOwnerUid.current='';try{pickerRef.current?.setVisible(false);}catch{}pickerRef.current=null;const resolve=pickerResolve.current;pickerResolve.current=null;resolve?.(null);setSheetOpen(false);setSheetBusy(false);setSelectedSheet(null);setSheetTabs([]);setSelectedTabId('');sheetAccessToken.current='';sheetAccessUid.current='';}
+ function closeSheetImport(){sheetRequest.current++;pendingSheetConnection.current=0;pendingSheetOwnerUid.current='';try{pickerRef.current?.setVisible(false);}catch{}pickerRef.current=null;const resolve=pickerResolve.current;pickerResolve.current=null;resolve?.(null);setSheetOpen(false);setSheetBusy(false);setSheetNeedsLink(false);setSheetLink('');setSelectedSheet(null);setSheetTabs([]);setSelectedTabId('');sheetAccessToken.current='';sheetAccessUid.current='';}
+ async function loadDesktopSheet(){
+  const request=sheetRequest.current;
+  const token=sheetAccessToken.current;
+  const authorizedUid=sheetAccessUid.current;
+  const activeUid=String(currentOwner.current||'');
+  let id;
+  try{id=sheetIdFromInput(sheetLink);}catch(error){setStatus(error.message);return;}
+  if(!token||!ownsSheetAccess(authorizedUid,activeUid)){closeSheetImport();setStatus('Reconnect Google Sheets with this account.');return;}
+  setSheetBusy(true);setStatus('Loading sheet…');
+  try{
+   const fields=encodeURIComponent('properties(title),sheets(properties(sheetId,title,index,gridProperties(rowCount,columnCount)))');
+   const details=await googleApiJson(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}?fields=${fields}`,token);
+   if(request!==sheetRequest.current||sheetAccessUid.current!==authorizedUid||!ownsSheetAccess(authorizedUid,currentOwner.current))return;
+   const tabs=(details.sheets||[]).map(item=>item.properties).filter(item=>item&&Number.isFinite(Number(item.sheetId))&&item.title).sort((a,b)=>Number(a.index||0)-Number(b.index||0));
+   if(!tabs.length)throw new Error('This spreadsheet does not contain an importable tab.');
+   setSelectedSheet({id,title:String(details.properties?.title||'Google Sheet')});setSheetTabs(tabs);setSelectedTabId(String(tabs[0].sheetId));setSheetNeedsLink(false);setStatus('Choose a tab to import.');
+  }catch(error){if(request===sheetRequest.current&&ownsSheetAccess(authorizedUid,currentOwner.current))setStatus(error?.message||'Could not load this sheet.');}
+  finally{if(request===sheetRequest.current)setSheetBusy(false);}
+ }
  async function chooseGoogleSheet(){
   const config=getGooglePickerConfig();
   if(!config.apiKey||!config.projectNumber){setStatus('Google Sheets is not configured for this Firebase app.');return;}
@@ -247,7 +276,7 @@ export default function Drive({onOpen,user,onUserChange,embedded=false,toolbarTa
   const startingUid=String(currentOwner.current||'');
   try{pickerRef.current?.setVisible(false);}catch{}
   pickerRef.current=null;const resolveOldPicker=pickerResolve.current;pickerResolve.current=null;resolveOldPicker?.(null);sheetAccessToken.current='';sheetAccessUid.current='';
-  setSheetOpen(true);setSheetBusy(true);setStatus('');setSelectedSheet(null);setSheetTabs([]);setSelectedTabId('');
+  setSheetOpen(true);setSheetBusy(true);setSheetNeedsLink(false);setSheetLink('');setStatus('');setSelectedSheet(null);setSheetTabs([]);setSelectedTabId('');
   try{
    const {connectGoogleSheets}=await import('./firebase-auth.js');
    const connection=await connectGoogleSheets(user);
@@ -260,6 +289,12 @@ export default function Drive({onOpen,user,onUserChange,embedded=false,toolbarTa
    }
    sheetAccessUid.current=authorizedUid;
    if(connection.user)onUserChange?.(connection.user);
+   if(window.rocketryDesktop?.isDesktop){
+    sheetAccessToken.current=connection.accessToken;
+    setSheetNeedsLink(true);
+    setStatus('Paste a Google Sheets link shared with your Google account.');
+    return;
+   }
    const pickerApi=await loadGooglePicker();
    if(request!==sheetRequest.current)return;
    const picked=await new Promise((resolve,reject)=>{
@@ -351,10 +386,10 @@ export default function Drive({onOpen,user,onUserChange,embedded=false,toolbarTa
   {embedded&&toolbarTarget&&createPortal(driveActions,toolbarTarget)}
   {sheetOpen&&<section className="drive-sheet-panel" aria-label="Google Sheets import">
    <div className="drive-sheet-heading"><div><h2>Google Sheets</h2><p>Choose a sheet, then import a tab as CSV.</p></div><button type="button" className="drive-sheet-close secondary" onClick={closeSheetImport} aria-label="Close Google Sheets import">×</button></div>
-   {!selectedSheet?<button type="button" className="drive-sheet-connect" onClick={chooseGoogleSheet} disabled={sheetBusy}>{sheetBusy?'Connecting…':'Connect and choose a sheet'}</button>:<>
+   {!selectedSheet?(sheetNeedsLink?<form className="drive-sheet-link-form" onSubmit={event=>{event.preventDefault();void loadDesktopSheet();}}><input aria-label="Google Sheets link" autoComplete="off" value={sheetLink} onChange={event=>setSheetLink(event.target.value)} placeholder="Paste a Google Sheets link or ID" disabled={sheetBusy}/><button type="submit" disabled={sheetBusy||!sheetLink.trim()}>{sheetBusy?'Loading…':'Load sheet'}</button></form>:<button type="button" className="drive-sheet-connect" onClick={chooseGoogleSheet} disabled={sheetBusy}>{sheetBusy?'Connecting…':'Connect and choose a sheet'}</button>):<>
     <div className="drive-sheet-selection"><strong>{selectedSheet.title}</strong><select aria-label="Sheet tab" value={selectedTabId} onChange={event=>setSelectedTabId(event.target.value)} disabled={sheetBusy}>{sheetTabs.map(tab=><option key={tab.sheetId} value={String(tab.sheetId)}>{tab.title}</option>)}</select><button type="button" onClick={importSelectedSheet} disabled={sheetBusy}>{sheetBusy?'Importing…':'Import tab to Drive'}</button><a className="secondary drive-sheet-open" href={`https://docs.google.com/spreadsheets/d/${encodeURIComponent(selectedSheet.id)}/edit`} target="_blank" rel="noopener noreferrer">Open in Sheets</a><button type="button" className="secondary" onClick={chooseGoogleSheet} disabled={sheetBusy}>Choose another</button></div>
    </>}
-   <p className="drive-sheet-disclosure">Google can access only the sheet you choose. Limit: 500,000 cells, 10 MB, 10,000 rows, or 100 columns.</p>
+   <p className="drive-sheet-disclosure">{window.rocketryDesktop?.isDesktop?'Read-only spreadsheet access. Use a sheet shared with your Google account.':'Google can access only the sheet you choose.'} Limit: 500,000 cells, 10 MB, 10,000 rows, or 100 columns.</p>
   </section>}
   <div className="drive-card">{filesLoading?<div className="drive-empty" role="status">Loading…</div>:filteredFiles.length===0?<div className="drive-empty"><strong>{orkOnly?'No OpenRocket files':'No files yet'}</strong><span>{orkOnly?'Add an .ork design or clear the filter.':'Upload rocket designs and model assets.'}</span>{orkOnly&&<button type="button" className="drive-clear-filter secondary" onClick={()=>setOrkOnly(false)}>Show all files</button>}</div>:<div className="drive-list">
    <div className="drive-file-grid" role="list" aria-label="Drive files">
@@ -381,6 +416,6 @@ export default function Drive({onOpen,user,onUserChange,embedded=false,toolbarTa
     })}
    </div>
   </div>}</div>
-  {!embedded&&<p className="drive-note">{ownerUid?'Stored in this account’s browser space.':'Stored on this device.'}</p>}{status&&<p role="status" className="drive-notice">{status}</p>}
+  {!embedded&&<p className="drive-note">{ownerUid?'Stored in this account’s local Drive.':'Stored on this device.'}</p>}{status&&<p role="status" className="drive-notice">{status}</p>}
  </div>;
 }

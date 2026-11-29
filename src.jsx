@@ -9,6 +9,7 @@ const DrivePage = React.lazy(() => import('./drive.jsx'));
 const FlightSimulation = React.lazy(() => import('./flight-simulation.jsx'));
 const AccountPage = React.lazy(() => import('./account.jsx'));
 const SettingsPage = React.lazy(() => import('./settings.jsx'));
+const MAC_DESKTOP = typeof window !== 'undefined' && window.rocketryDesktop?.isMac === true;
 const FT_PER_M = 3.280839895013123;
 const OPENROCKET_PRELOAD_PROFILE_KEY = 'rocketry-openrocket-26.11-cheerpj5-java17';
 let runtimePromise;
@@ -149,7 +150,7 @@ async function readSafeOrkBytes(file) {
   const original = new Uint8Array(await file.arrayBuffer());
   let contents = original;
   if (contents[0] === 0x1f && contents[1] === 0x8b) {
-    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot safely open compressed .ork files.');
+    if (typeof DecompressionStream === 'undefined') throw new Error('This app cannot safely open compressed .ork files.');
     try {
       const stream = new Blob([contents]).stream().pipeThrough(new DecompressionStream('gzip'));
       const reader = stream.getReader();
@@ -627,7 +628,7 @@ function RocketCover(){
    });
   }catch(error){flightWorkerBusy=false;throw error;}
  }
- return <div className={"app " + (state === "idle" || home ? "" : "workspace-expanded") + (page === "workspace" && state !== "idle" && !home ? " workspace-screen" : "")}>
+ return <div className={"app " + (MAC_DESKTOP ? "mac-desktop " : "") + (state === "idle" || home ? "" : "workspace-expanded") + (page === "workspace" && state !== "idle" && !home ? " workspace-screen" : "")}>
   <main>
   <header className="dashboard-topbar">
    <nav className="dashboard-tabs" aria-label="Dashboard tabs">
@@ -762,9 +763,9 @@ function IntroductionProductPreview({mode}){
 }
 
 function IntroductionPage({user,authStatus,signInOpen,onOpenSignIn,onCloseSignIn,onUserChange,onAuthenticated,onContinue}){
- return <div className="intro-shell">
+ return <div className={"intro-shell" + (MAC_DESKTOP ? " mac-desktop" : "")}>
   <header className="intro-topbar">
-   <div className="intro-brand"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8c-3.1 3-4.1 6.2-4.1 10.1L12 10.7l4.1 2.2c0-3.9-1-7.1-4.1-10.1Z"/><circle cx="12" cy="7.2" r="1.35"/><path d="m7.9 10.8-3 3.6v3.2l4.4-2.1m6.8-4.7 3 3.6v3.2l-4.4-2.1M12 14.7v4"/></svg></span><strong>Rocketry Lab</strong></div>
+   <div className="intro-brand"><span className="brand-mark" aria-hidden="true"><img src="/rocketry-lab-mark.svg" alt="" /></span><strong>Rocketry Lab</strong></div>
    <div className="intro-top-actions">
     {user&&<button type="button" className="intro-continue" onClick={onContinue}>Dashboard</button>}
     {authStatus==='checking'&&<span className="intro-auth-status" role="status">Checking…</span>}
@@ -788,7 +789,7 @@ function IntroductionPage({user,authStatus,signInOpen,onOpenSignIn,onCloseSignIn
    <section className="intro-features" aria-label="Rocketry Lab features">
     <article className="intro-feature">
      <figure className="intro-feature-image intro-feature-image--wide"><ProductScreenshot src="/intro/openrocket-editor.webp" alt="OpenRocket rocket design editor showing the component library and design workspace"/></figure>
-     <div className="intro-feature-copy"><span>01 · DESIGN</span><h2>Build in OpenRocket</h2><p>Edit and save .ork designs in the OpenRocket 26.11 editor, right in your browser.</p></div>
+     <div className="intro-feature-copy"><span>01 · DESIGN</span><h2>Build in OpenRocket</h2><p>Edit and save .ork designs in the OpenRocket 26.11 editor inside the app.</p></div>
     </article>
     <article className="intro-feature">
      <div className="intro-feature-copy"><span>02 · ORGANIZE</span><h2>Keep project files together</h2><p>Store rocket designs, CSV data, and OBJ, SVG, or 3MF parts in one drive.</p></div>

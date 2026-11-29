@@ -20,7 +20,7 @@ import ProfilePhoto from './profile-photo.jsx';
 function humanError(error) {
   const code = error?.code || '';
   if (code === 'auth/configuration-not-found') return 'Google sign-in is not configured yet. Firebase needs a public support email to finish setup.';
-  if (code === 'auth/invalid-api-key') return 'Firebase app settings are invalid. Check the web app configuration.';
+  if (code === 'auth/invalid-api-key') return 'Firebase app settings are invalid. Check the Firebase app configuration.';
   if (code === 'auth/email-already-in-use') return 'An account already uses this email.';
   if (code === 'auth/invalid-email') return 'Enter a valid email address.';
   if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') return 'Email or password is incorrect.';
@@ -267,7 +267,7 @@ export default function AccountPage({ user, onUserChange, onAuthenticated, entry
     return <section className="account-page signin-page">
       <div className="signin-brand"><span className="brand-mark">▲</span><strong>Rocketry Lab</strong></div>
       <header className="signin-intro"><span>ACCOUNT</span><h1>Sign in to Rocketry Lab</h1><p>Account sign-in is not available yet.</p></header>
-      <div className="signin-config-error" role="status"><strong>Firebase setup needed</strong><p>{getFirebaseAuthError() || 'Add the Firebase web app settings to enable account sign-in and cloud saves.'}</p><code>VITE_FIREBASE_API_KEY · AUTH_DOMAIN · PROJECT_ID · APP_ID</code></div>
+      <div className="signin-config-error" role="status"><strong>Firebase setup needed</strong><p>{getFirebaseAuthError() || 'Add the Firebase app settings to enable account sign-in and cloud saves.'}</p><code>VITE_FIREBASE_API_KEY · AUTH_DOMAIN · PROJECT_ID · APP_ID</code></div>
       <LegalLinks />
     </section>;
   }

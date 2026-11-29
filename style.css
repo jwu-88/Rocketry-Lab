@@ -434,6 +434,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .drive-sheet-selection strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .drive-sheet-selection select{height:34px;margin:0;padding:6px 9px;font-size:11px}
 .drive-sheet-selection button,.drive-sheet-open{padding:8px 10px;font-size:10px;white-space:nowrap}
+.drive-sheet-link-form{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:8px;align-items:center;margin-top:11px;max-width:660px}
+.drive-sheet-link-form input{min-width:0;height:36px;margin:0;padding:8px 10px;font-size:12px}
+.drive-sheet-link-form button{padding:8px 12px;font-size:11px;white-space:nowrap}
 .drive-sheet-open{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #30445d;border-radius:6px;color:#c6d9f1;background:#111c29}
 .drive-sheet-open:hover{background:#182b41}
 .drive-sheet-disclosure{margin:9px 0 0;color:#68798e;font-size:10px;line-height:1.45}
@@ -441,6 +444,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
   .drive-header{align-items:flex-start;flex-wrap:wrap}
   .drive-header-actions{flex-wrap:wrap;justify-content:flex-end}
   .drive-sheet-selection{grid-template-columns:1fr}
+  .drive-sheet-link-form{grid-template-columns:1fr}
   .drive-sheet-selection strong{white-space:normal}
 }
 
@@ -817,14 +821,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 
 /* Photo-backed introduction with alternating, responsive feature rows. */
 .intro-shell{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
-.intro-topbar{position:relative;z-index:2;width:100%;max-width:none;height:60px;padding:0 clamp(16px,4vw,64px);background:#080c11;border-bottom:1px solid #253344}
-.intro-brand{font-size:13px}
-.brand-mark svg{width:72%;height:72%;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.intro-topbar{position:relative;z-index:2;width:100%;max-width:none;height:48px;padding:0 clamp(16px,4vw,64px);background:#080c11;border-bottom:1px solid #253344}
+.intro-brand{gap:7px;font-size:12px}
+.intro-brand .brand-mark{width:22px;height:22px;border-radius:6px}
+.intro-brand .brand-mark img{display:block;width:78%;height:78%;object-fit:contain}
 .intro-top-actions{gap:9px}
 .intro-auth-status{font-size:10px}
-.intro-continue{min-height:34px;padding:0 13px;border:1px solid var(--accent);border-radius:5px;background:var(--accent);color:#fff;font-size:11px;font-weight:650;white-space:nowrap;transition:background-color .18s ease,transform .18s ease}
+.intro-continue{min-height:30px;padding:0 11px;border:1px solid var(--accent);border-radius:5px;background:var(--accent);color:#fff;font-size:11px;font-weight:650;white-space:nowrap;transition:background-color .18s ease,transform .18s ease}
 .intro-continue:hover{background:var(--accent-hover)}
-.intro-account{min-height:34px;display:flex;align-items:center;gap:7px;padding:3px 9px;border:1px solid #2a3746;border-radius:5px;background:#10161e;color:var(--ink);font-size:11px;font-weight:600}
+.intro-account{min-height:30px;display:flex;align-items:center;gap:7px;padding:2px 8px;border:1px solid #2a3746;border-radius:5px;background:#10161e;color:var(--ink);font-size:11px;font-weight:600}
 .intro-account:hover{background:#17212b;border-color:#49627a}
 .intro-account-avatar{width:24px;height:24px;display:grid;place-items:center;overflow:hidden;border:1px solid #35516b;border-radius:50%;background:#15283a;color:#c5e1fb;font-size:10px;font-weight:700}
 .intro-account-avatar img{width:100%;height:100%;object-fit:cover}
@@ -852,7 +857,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .intro-account:focus-visible,.intro-continue:focus-visible{outline:2px solid #8dc8f7;outline-offset:2px}
 @media(max-width:760px){
   .intro-shell{min-height:100svh}
-  .intro-topbar{height:56px;padding:0 14px}
+  .intro-topbar{height:48px;padding:0 14px}
   .intro-main{width:calc(100% - 28px);gap:24px;padding:14px 0 22px}
   .intro-hero{min-height:clamp(300px,62vw,410px)}
   .intro-copy{gap:10px}
@@ -868,7 +873,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 }
 @media(max-width:420px){
   .intro-brand{gap:6px;font-size:11px}
-  .intro-brand .brand-mark{width:23px;height:23px}
+  .intro-brand .brand-mark{width:22px;height:22px}
   .intro-top-actions{gap:6px}
   .intro-auth-status{display:none}
   .intro-continue{min-height:32px;padding:0 8px;font-size:10px}
@@ -1316,3 +1321,49 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
  .dashboard-drive-toolbar-target{overflow:visible}
  .drive-page-embedded .drive-row{padding:8px 2px}
 }
+
+/* Native desktop chrome: keep the macOS controls over the app's own dark bar. */
+html,body,#root{height:100%;min-height:100%}
+.app,.app.workspace-expanded{height:100vh;height:100dvh;min-height:0;padding:0}
+.app>main{height:100vh;height:100dvh;border:0;border-radius:0}
+.intro-shell{min-height:100vh;min-height:100dvh;background:#080b10}
+.intro-topbar{background:#080b10}
+.mac-desktop{--mac-header-left-inset:82px;--mac-header-right-inset:24px}
+.intro-shell.mac-desktop>.intro-topbar,.app.mac-desktop>main>.dashboard-topbar{-webkit-app-region:drag;user-select:none}
+.intro-shell.mac-desktop>.intro-topbar :is(button,a,input,select,summary),
+.app.mac-desktop>main>.dashboard-topbar :is(button,a,input,select,summary,[role="button"]){-webkit-app-region:no-drag}
+.intro-shell.mac-desktop>.intro-topbar{padding-left:var(--mac-header-left-inset);padding-right:var(--mac-header-right-inset)}
+.app.mac-desktop>main>.dashboard-topbar{margin:0 16px 4px;padding-left:calc(var(--mac-header-left-inset) - 16px);padding-right:calc(var(--mac-header-right-inset) - 16px)}
+@media(max-width:900px){.app.mac-desktop>main>.dashboard-topbar{margin:0 12px 4px;padding-left:calc(var(--mac-header-left-inset) - 12px);padding-right:calc(var(--mac-header-right-inset) - 12px)}}
+
+/* Compress the landing composition to the available desktop height. */
+@media(min-width:761px) and (max-height:1000px){
+ .intro-main{gap:clamp(16px,2vh,22px);padding:clamp(14px,1.8vh,20px) 0}
+ .intro-hero{min-height:clamp(240px,29vh,300px)}
+ .intro-copy h1{font-size:clamp(42px,5.8vw,74px)}
+ .intro-features{gap:clamp(14px,1.8vh,20px)}
+ .intro-feature{gap:clamp(18px,2.4vw,34px)}
+ .intro-feature-image,.intro-feature-image--wide{height:clamp(180px,22vh,230px);aspect-ratio:auto}
+ .intro-feature-image:has(.intro-product-screen){height:clamp(220px,29vh,280px);aspect-ratio:16/9}
+ .intro-feature-copy{gap:8px}
+ .intro-feature-copy>span{font-size:9px}
+ .intro-feature-copy h2{font-size:clamp(21px,2.6vh,28px)}
+ .intro-feature-copy p{font-size:clamp(12px,1.5vh,14px);line-height:1.5}
+ .intro-legal{padding-top:10px;padding-bottom:12px}
+}
+@media(max-height:760px){
+ .intro-copy{gap:7px}
+ .intro-copy h1{font-size:clamp(34px,6.2vh,48px)}
+ .intro-copy p{font-size:13px}
+}
+
+/* Keep the complete simulator preview inside its start-page frame. */
+.intro-feature-image:has(.intro-product-screen){height:clamp(340px,40vh,400px);aspect-ratio:auto}
+.intro-product-preview .flight-map-card{min-height:0}
+.intro-product-preview .flight-control-section{padding:7px 8px}
+.intro-product-preview .section-head{margin-bottom:4px}
+.intro-product-preview .weather-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.intro-product-preview .forecast-time-note{display:none}
+.intro-legal{justify-content:flex-start}
+@media(min-width:761px) and (max-height:1000px){.intro-feature-image:has(.intro-product-screen){height:clamp(360px,44vh,420px)}}
+@media(max-width:760px){.intro-feature-image:has(.intro-product-screen){height:360px}}

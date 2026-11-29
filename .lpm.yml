@@ -1,0 +1,9 @@
+services:
+  desktop:
+    cmd: npm run dev
+    port: 5174
+    ready:
+      port: true
+      timeout: 180
+profiles:
+  default: [desktop]

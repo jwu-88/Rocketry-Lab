@@ -302,7 +302,7 @@ export default function FlightSimulation({onRun,getWorkspaceRocket,workspaceAvai
     const next=toggleLocationBookmark(bookmarks,site);
     const saved=writeLocationBookmarks(userId,next);
     setBookmarkState({scope:bookmarkScope,items:next});
-    setBookmarkStatus(saved?(currentSiteBookmarked?'Location removed from bookmarks.':'Location bookmarked.'):'Could not save bookmarks in this browser.');
+    setBookmarkStatus(saved?(currentSiteBookmarked?'Location removed from bookmarks.':'Location bookmarked.'):'Could not save bookmarks on this device.');
   }
   function selectBookmarkedSite(bookmark){dismissPlaceSearch();setSite(bookmark);setSearch(bookmark.name);setResult(null);setBookmarkStatus('');}
   function removeBookmark(event,bookmark){
@@ -310,7 +310,7 @@ export default function FlightSimulation({onRun,getWorkspaceRocket,workspaceAvai
     const next=bookmarks.filter(item=>locationBookmarkId(item)!==locationBookmarkId(bookmark));
     const saved=writeLocationBookmarks(userId,next);
     setBookmarkState({scope:bookmarkScope,items:next});
-    setBookmarkStatus(saved?'Bookmark removed.':'Could not update bookmarks in this browser.');
+    setBookmarkStatus(saved?'Bookmark removed.':'Could not update bookmarks on this device.');
   }
   function useDeviceFile(event){const file=event.target.files?.[0];event.target.value='';if(file){setRocketSource('file');setRocketFile(null);setWorkspaceRocket(null);setResult(null);if(!file.name.toLowerCase().endsWith('.ork')){setRocketStatus('Choose an OpenRocket .ork design.');return;}if(file.size>100*1024*1024){setRocketStatus('This .ork design is larger than the 100 MB limit.');return;}setRocketFile(file);setRocketStatus(file.name);}}
   async function useWorkspace(){
