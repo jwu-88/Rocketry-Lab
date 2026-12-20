@@ -1,10 +1,18 @@
-
 import sys
 from pathlib import Path
-from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
-from ui_mainwindow import Ui_Dialog
 
-# Initialize application
+try:
+    from PySide6.QtWidgets import QApplication, QDialog, QFileDialog  # type: ignore[import-not-found]
+except ImportError:
+    try:
+        from PyQt6.QtWidgets import QApplication, QDialog, QFileDialog  # type: ignore[import-not-found]
+    except ImportError:
+        raise ImportError(
+            "A Qt binding is required. Install one with 'pip install PySide6' "
+            "or 'pip install PyQt6'."
+        )
+
+from ui_mainwindow import Ui_Dialog
 app = QApplication(sys.argv)
 
 window = QDialog()
@@ -30,4 +38,6 @@ def importFile():
 ui.importButton.clicked.connect(importFile)
 
 window.show()
-sys.exit(app.exec())
+if hasattr(app, "exec"):
+    sys.exit(app.exec())
+sys.exit(app.exec_())
