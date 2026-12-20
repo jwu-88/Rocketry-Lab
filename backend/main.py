@@ -12,7 +12,7 @@ except ImportError:
             "or 'pip install PyQt6'."
         )
 
-from ui_mainwindow import Ui_Dialog
+from ui.ui import Ui_Dialog
 app = QApplication(sys.argv)
 
 window = QDialog()
